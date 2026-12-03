@@ -1,0 +1,28 @@
+# Node dependencies & logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Obsidian local user data & workspace state (protects your saved file paths)
+data.json
+workspace.json
+workspace-mobile.json
+.obsidian/
+
+# Build output (optional: keep ignored if using GitHub Releases for distribution)
+main.js
+*.js.map
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

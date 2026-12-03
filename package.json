@@ -1,0 +1,17 @@
+{
+	"name": "open-at-bottom",
+	"version": "1.0.0",
+	"description": "Obsidian plugin that opens Markdown files scrolled to the bottom.",
+	"main": "main.js",
+	"private": true,
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production"
+	},
+	"license": "MIT",
+	"devDependencies": {
+		"esbuild": "^0.24.0",
+		"obsidian": "latest",
+		"typescript": "^5.6.0"
+	}
+}

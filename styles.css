@@ -1,0 +1,8 @@
+/* Hides a note for a moment while it is moved to the bottom, so the jump isn't visible. */
+.open-at-bottom-pending {
+	visibility: hidden;
+}
+
+.open-at-bottom-invalid {
+	border-color: var(--text-error) !important;
+}

@@ -1,0 +1,9 @@
+{
+	"id": "open-at-bottom",
+	"name": "Open at Bottom",
+	"version": "1.0.0",
+	"minAppVersion": "1.4.10",
+	"description": "Open all Markdown files, or only the ones you choose, scrolled to the bottom.",
+	"author": "",
+	"isDesktopOnly": false
+}
