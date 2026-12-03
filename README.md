@@ -66,6 +66,21 @@ npm run build   # type-checks and builds a production main.js
 
 Source code is in `src/`. To test, copy `main.js`, `manifest.json` and `styles.css` into a test vault's `.obsidian/plugins/open-at-bottom/` folder and reload the plugin.
 
+## FAQ
+
+**How do I make Obsidian open a note at the bottom?**
+Install Open at Bottom, then turn on "Open all Markdown files at bottom" — or pick individual notes from the settings list, the right-click menu, or the command palette.
+
+**Does it work for daily notes and journals?**
+Yes — any note you keep adding to at the end: logs, journals, meeting notes, changelogs, daily notes.
+
+**Will it override links to a heading?**
+No. A link to a heading, block, or line still opens at that spot.
+
+**Does it work on mobile?**
+Yes — desktop and mobile, in Live Preview, Source mode, and Reading view.
+
+
 ## License
 
 [MIT](LICENSE)
