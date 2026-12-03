@@ -11,12 +11,12 @@ Useful for logs, journals, meeting notes, changelogs and any note you keep addin
 Open **Settings → Community plugins → Open at Bottom**.
 
 - Turn on **Open all Markdown files at bottom** to apply it to every note.
-- Leave it off to choose notes one by one. The list under **Files opened at bottom** shows the chosen notes, each with a **Remove** button. Use **Add file** to search your vault and add a note.
+- Leave it off to choose notes one by one. The list under **Files opened at bottom** shows the chosen notes. Use the **+** button (or **Add file** on Obsidian versions before 1.13) to search your vault and add a note, and the delete button (or **Remove**) to take one off.
 
 
 ### Apply Open at Bottom for a single file
 - Right-click a note → **Open at bottom of page**
-- Command palette (`Ctrl/Cmd + P`) → **Open at Bottom: Toggle open at bottom for current file**
+- Command palette (`Ctrl/Cmd + P`) → **Open at Bottom: Toggle for current file**
 
 Notes only move to the bottom when they are opened. Switching back to a tab that is already open keeps your place.
 
@@ -25,7 +25,7 @@ Notes only move to the bottom when they are opened. Switching back to a tab that
 - **Global mode:** open every Markdown note at the bottom.
 - **Per-file mode:** open only the notes you pick at the bottom; everything else opens normally.
 - **Right-click menu:** right-click a note in the file explorer or on its tab and toggle **Open at bottom of page**. A check mark shows whether it is on.
-- **Command:** run **Toggle open at bottom for current file** from the command palette to add or remove the note you are looking at.
+- **Command:** run **Open at Bottom: Toggle for current file** from the command palette to add or remove the note you are looking at.
 - **No visible jump:** the note stays hidden for a moment while it is moved to the bottom, then fades in.
 - **Stays in sync:** renaming or moving a note (or a folder of notes) keeps it in the list; deleting it removes it.
 - **Respects links:** a link to a heading, block or line (for example `[[Note#Heading]]`) still opens at that spot.

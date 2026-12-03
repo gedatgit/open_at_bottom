@@ -14,6 +14,10 @@
 	}
 }
 
-.open-at-bottom-invalid {
-	border-color: var(--text-error) !important;
+/* Red border on the "Add file" box when the typed path isn't a Markdown note. The extra
+   selectors make this rule more specific than Obsidian's own text-input border styles. */
+.setting-item-control input[type="text"].open-at-bottom-invalid,
+.setting-item-control input[type="text"].open-at-bottom-invalid:hover,
+.setting-item-control input[type="text"].open-at-bottom-invalid:focus {
+	border-color: var(--text-error);
 }

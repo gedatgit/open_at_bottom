@@ -59,7 +59,8 @@ export default class OpenAtBottomPlugin extends Plugin {
 		// 3. Command palette
 		this.addCommand({
 			id: "toggle-current-file",
-			name: "Toggle open at bottom for current file",
+			// Obsidian shows the plugin name in front: "Open at Bottom: Toggle for current file".
+			name: "Toggle for current file",
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!isMarkdownFile(file)) return false;

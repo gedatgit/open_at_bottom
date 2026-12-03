@@ -1,13 +1,61 @@
 import {
 	AbstractInputSuggest,
 	App,
+	FuzzySuggestModal,
 	normalizePath,
 	PluginSettingTab,
 	Setting,
 	TextComponent,
 	TFile,
 } from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
 import type OpenAtBottomPlugin from "./main";
+
+const TEXT = {
+	globalName: "Open all Markdown files at bottom",
+	globalDesc:
+		"When on, every Markdown file opens scrolled to the bottom. When off, only the files listed below do.",
+	listHeading: "Files opened at bottom",
+	empty:
+		"No files added yet. Add one below, right-click a note and choose 'Open at bottom of page', or use the command palette.",
+	emptyDeclarative:
+		"No files added yet. Use the + button, right-click a note and choose 'Open at bottom of page', or use the command palette.",
+	missing: "File not found in vault.",
+	addName: "Add file",
+	addDesc: "Start typing to search Markdown files in your vault.",
+} as const;
+
+/** Markdown files that aren't already in the saved list, sorted by path. */
+function addableFiles(plugin: OpenAtBottomPlugin): TFile[] {
+	const saved = new Set(plugin.settings.files);
+	return plugin.app.vault
+		.getMarkdownFiles()
+		.filter((f) => !saved.has(f.path))
+		.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** Search box for picking a note to add (used by the + button on Obsidian 1.13+). */
+class AddFileModal extends FuzzySuggestModal<TFile> {
+	constructor(
+		private readonly plugin: OpenAtBottomPlugin,
+		private readonly onChoose: (file: TFile) => void,
+	) {
+		super(plugin.app);
+		this.setPlaceholder("Search Markdown files to open at bottom…");
+	}
+
+	getItems(): TFile[] {
+		return addableFiles(this.plugin);
+	}
+
+	getItemText(file: TFile): string {
+		return file.path;
+	}
+
+	onChooseItem(file: TFile): void {
+		this.onChoose(file);
+	}
+}
 
 export interface OpenAtBottomSettings {
 	/** Global mode: every Markdown file opens at the bottom. */
@@ -33,11 +81,7 @@ class MarkdownFileSuggest extends AbstractInputSuggest<TFile> {
 
 	protected getSuggestions(query: string): TFile[] {
 		const q = query.trim().toLowerCase();
-		const saved = new Set(this.plugin.settings.files);
-		return this.plugin.app.vault
-			.getMarkdownFiles()
-			.filter((f) => !saved.has(f.path) && f.path.toLowerCase().includes(q))
-			.sort((a, b) => a.path.localeCompare(b.path));
+		return addableFiles(this.plugin).filter((f) => f.path.toLowerCase().includes(q));
 	}
 
 	renderSuggestion(file: TFile, el: HTMLElement): void {
@@ -53,15 +97,68 @@ export class OpenAtBottomSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
+	/**
+	 * Obsidian 1.13+: builds the tab from these definitions, which also makes the settings
+	 * show up in Obsidian's settings search. Older versions ignore this and call display().
+	 */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const files = [...this.plugin.settings.files].sort((a, b) => a.localeCompare(b));
+		const isPerFileMode = (): boolean => !this.plugin.settings.openAllAtBottom;
+
+		return [
+			{
+				name: TEXT.globalName,
+				desc: TEXT.globalDesc,
+				aliases: ["scroll", "bottom", "global"],
+				control: { type: "toggle", key: "openAllAtBottom", defaultValue: false },
+			},
+			{
+				type: "list",
+				heading: TEXT.listHeading,
+				visible: isPerFileMode,
+				emptyState: TEXT.emptyDeclarative,
+				items: files.map((path) => ({
+					name: path,
+					desc: this.app.vault.getAbstractFileByPath(path) instanceof TFile ? undefined : TEXT.missing,
+				})),
+				onDelete: (index: number) => {
+					const path = files[index];
+					if (path === undefined) return;
+					void this.plugin.removeFile(path).then(() => this.update());
+				},
+				addItem: {
+					name: TEXT.addName,
+					action: () => {
+						new AddFileModal(this.plugin, (file) => {
+							void this.plugin.addFile(file.path).then(() => this.update());
+						}).open();
+					},
+				},
+			},
+		];
+	}
+
+	getControlValue(key: string): unknown {
+		if (key === "openAllAtBottom") return this.plugin.settings.openAllAtBottom;
+		return undefined;
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		if (key !== "openAllAtBottom") return;
+		this.plugin.settings.openAllAtBottom = value === true;
+		await this.plugin.saveSettings();
+		// Show or hide the file list to match the new mode.
+		this.refreshDomState();
+	}
+
+	/** Obsidian 1.12 and older: draws the tab by hand. */
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName("Open all Markdown files at bottom")
-			.setDesc(
-				"When on, every Markdown file opens scrolled to the bottom. When off, only the files listed below do.",
-			)
+			.setName(TEXT.globalName)
+			.setDesc(TEXT.globalDesc)
 			.addToggle((toggle) =>
 				toggle.setValue(this.plugin.settings.openAllAtBottom).onChange(async (value) => {
 					this.plugin.settings.openAllAtBottom = value;
@@ -72,12 +169,12 @@ export class OpenAtBottomSettingTab extends PluginSettingTab {
 
 		if (this.plugin.settings.openAllAtBottom) return;
 
-		new Setting(containerEl).setName("Files opened at bottom").setHeading();
+		new Setting(containerEl).setName(TEXT.listHeading).setHeading();
 
 		const files = [...this.plugin.settings.files].sort((a, b) => a.localeCompare(b));
 		if (files.length === 0) {
 			containerEl.createEl("p", {
-				text: "No files added yet. Add one below, right-click a note and choose 'Open at bottom of page', or use the command palette.",
+				text: TEXT.empty,
 				cls: "setting-item-description",
 			});
 		}
@@ -90,7 +187,7 @@ export class OpenAtBottomSettingTab extends PluginSettingTab {
 				}),
 			);
 			if (!(this.app.vault.getAbstractFileByPath(path) instanceof TFile)) {
-				setting.setDesc("File not found in vault.");
+				setting.setDesc(TEXT.missing);
 			}
 		}
 
@@ -109,8 +206,8 @@ export class OpenAtBottomSettingTab extends PluginSettingTab {
 		};
 
 		new Setting(containerEl)
-			.setName("Add file")
-			.setDesc("Start typing to search Markdown files in your vault.")
+			.setName(TEXT.addName)
+			.setDesc(TEXT.addDesc)
 			.addText((text) => {
 				input = text;
 				text.setPlaceholder("folder/note.md");

@@ -1,7 +1,7 @@
 {
 	"id": "open-at-bottom",
 	"name": "Open at Bottom",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.4.10",
 	"description": "Open all Markdown files, or only the ones you choose, scrolled to the bottom.",
 	"author": "Gedeon Fikru",
