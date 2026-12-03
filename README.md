@@ -52,6 +52,10 @@ Works in both editing view (Live Preview and Source mode) and Reading view, on d
 
 The plugin makes no network requests and collects no data. Your list of notes is stored only in the plugin's `data.json` inside your vault.
 
+The **Add file** box in settings looks up the names and paths of the Markdown notes in your vault so it can suggest them as you type. It only does this while you are typing there, never reads the notes' contents, and nothing leaves your device.
+
+Release files are built on GitHub from this repository and carry a [GitHub artifact attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), so you can check that `main.js` and `styles.css` came from this source code.
+
 ## Development
 
 ```bash
