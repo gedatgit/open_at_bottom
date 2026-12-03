@@ -26,3 +26,7 @@ main.js
 Thumbs.db
 .vscode/
 .idea/
+
+# Personal publishing notes
+instructions.txt
+publish_instructions.txt
