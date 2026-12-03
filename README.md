@@ -11,7 +11,7 @@ Useful for logs, journals, meeting notes, changelogs and any note you keep addin
 Open **Settings → Community plugins → Open at Bottom**.
 
 - Turn on **Open all Markdown files at bottom** to apply it to every note.
-- Leave it off to choose notes one by one. The list under **Files opened at bottom** shows the chosen notes. Use the **+** button (or **Add file** on Obsidian versions before 1.13) to search your vault and add a note, and the delete button (or **Remove**) to take one off.
+- Leave it off to choose notes one by one. The list under **Files opened at bottom** shows the chosen notes. Use the **+** button to search your vault and add a note, and the delete button to take one off.
 
 
 ### Apply Open at Bottom for a single file
@@ -31,7 +31,7 @@ Notes only move to the bottom when they are opened. Switching back to a tab that
 - **Respects links:** a link to a heading, block or line (for example `[[Note#Heading]]`) still opens at that spot.
 - **Gets out of your way:** clicking, typing or scrolling while a note opens stops the plugin from moving it.
 
-Works in both editing view (Live Preview and Source mode) and Reading view, on desktop and mobile.
+Works in both editing view (Live Preview and Source mode) and Reading view, on desktop and mobile. Requires Obsidian 1.13 or later.
 
 
 ## Installation
@@ -52,7 +52,7 @@ Works in both editing view (Live Preview and Source mode) and Reading view, on d
 
 The plugin makes no network requests and collects no data. Your list of notes is stored only in the plugin's `data.json` inside your vault.
 
-The **Add file** box in settings looks up the names and paths of the Markdown notes in your vault so it can suggest them as you type. It only does this while you are typing there, never reads the notes' contents, and nothing leaves your device.
+The **+** button in settings opens a search box that looks up the names and paths of the Markdown notes in your vault so it can suggest them as you type. It only does this while that search box is open, never reads the notes' contents, and nothing leaves your device.
 
 Release files are built on GitHub from this repository and carry a [GitHub artifact attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), so you can check that `main.js` and `styles.css` came from this source code.
 
