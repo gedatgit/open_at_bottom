@@ -4,6 +4,7 @@
 	"version": "1.0.0",
 	"minAppVersion": "1.4.10",
 	"description": "Open all Markdown files, or only the ones you choose, scrolled to the bottom.",
-	"author": "",
+	"author": "Gedeon Fikru",
+	"authorUrl": "https://github.com/gedatgit",
 	"isDesktopOnly": false
 }
