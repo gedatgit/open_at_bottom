@@ -1,8 +1,24 @@
 # Open at Bottom
 
-Open Markdown notes scrolled to the bottom instead of the top — either every note, or only the ones you choose.
+Open Markdown notes (either every note, or only the ones you choose) scrolled to the bottom instead of the top.
 
 Useful for logs, journals, meeting notes, changelogs and any note you keep adding to at the end.
+
+
+## Usage
+
+### Apply Open at Bottom for every file
+Open **Settings → Community plugins → Open at Bottom**.
+
+- Turn on **Open all Markdown files at bottom** to apply it to every note.
+- Leave it off to choose notes one by one. The list under **Files opened at bottom** shows the chosen notes, each with a **Remove** button. Use **Add file** to search your vault and add a note.
+
+
+### Apply Open at Bottom for a single file
+- Right-click a note → **Open at bottom of page**
+- Command palette (`Ctrl/Cmd + P`) → **Open at Bottom: Toggle open at bottom for current file**
+
+Notes only move to the bottom when they are opened. Switching back to a tab that is already open keeps your place.
 
 ## Features
 
@@ -17,19 +33,6 @@ Useful for logs, journals, meeting notes, changelogs and any note you keep addin
 
 Works in both editing view (Live Preview and Source mode) and Reading view, on desktop and mobile.
 
-## Usage
-
-Open **Settings → Community plugins → Open at Bottom**.
-
-- Turn on **Open all Markdown files at bottom** to apply it to every note.
-- Leave it off to choose notes one by one. The list under **Files opened at bottom** shows the chosen notes, each with a **Remove** button. Use **Add file** to search your vault and add a note.
-
-You can also add or remove notes without opening settings:
-
-- Right-click a note → **Open at bottom of page**
-- Command palette (`Ctrl/Cmd + P`) → **Open at Bottom: Toggle open at bottom for current file**
-
-Notes only move to the bottom when they are opened. Switching back to a tab that is already open keeps your place.
 
 ## Installation
 
