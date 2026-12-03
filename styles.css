@@ -1,6 +1,17 @@
 /* Hides a note for a moment while it is moved to the bottom, so the jump isn't visible. */
 .open-at-bottom-pending {
-	visibility: hidden;
+	opacity: 0;
+}
+
+/* Fades the note back in once it is at the bottom (length must match FADE_MS in main.ts). */
+.open-at-bottom-fade-in {
+	transition: opacity 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.open-at-bottom-fade-in {
+		transition: none;
+	}
 }
 
 .open-at-bottom-invalid {

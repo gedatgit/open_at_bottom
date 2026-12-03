@@ -10,12 +10,17 @@ import {
 } from "obsidian";
 import { DEFAULT_SETTINGS, OpenAtBottomSettings, OpenAtBottomSettingTab } from "./settings";
 
-/** When to (re)apply the scroll after a note opens, in ms. */
-const SCROLL_RETRY_DELAYS_MS = [100, 200, 400];
+/** Late corrections after the note is shown, in ms after it opens. */
+const SCROLL_RETRY_DELAYS_MS = [1100, 1500];
 /** Longest the note may stay hidden while it is moved to the bottom, in ms. */
-const MAX_HIDDEN_MS = 150;
+const MAX_HIDDEN_MS = 1000;
+/** Frames in a row the scroll position must stay unchanged before the note is shown. */
+const STABLE_FRAMES_TO_REVEAL = 3;
 /** Added to the view while it is being moved to the bottom; hides it without removing it from layout. */
 const PENDING_CLASS = "open-at-bottom-pending";
+/** Added while the note fades back in; must match the transition length in styles.css. */
+const FADE_CLASS = "open-at-bottom-fade-in";
+const FADE_MS = 150;
 /** Any of these on the note means the user has taken over, so pending scrolls are dropped. */
 const USER_INPUT_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
 
@@ -187,18 +192,27 @@ export default class OpenAtBottomPlugin extends Plugin {
 	/**
 	 * Obsidian loads the note's text and applies its own view state (cursor, scroll) after
 	 * `file-open` fires, and CodeMirror only estimates the height of lines it hasn't drawn yet.
-	 * A single immediate scroll is therefore often undone or lands short, so retry a few times
-	 * while the note settles, and stop as soon as the user clicks, types or scrolls.
+	 * A single immediate scroll is therefore often undone or lands short. So the note is kept
+	 * hidden and moved to the bottom every frame until its scroll position stops changing, then
+	 * faded in. Everything stops as soon as the user clicks, types or scrolls.
 	 */
 	private scheduleScroll(view: MarkdownView, file: TFile): void {
 		const target = view.containerEl;
 		const content = view.contentEl;
 		let cancelled = false;
+		let revealed = false;
 		const timers: number[] = [];
 
 		// Keep the note invisible (but laid out, so measurements still work) until it is at the
 		// bottom, so the user never sees the top of the note followed by a jump.
-		const reveal = (): void => content.removeClass(PENDING_CLASS);
+		const reveal = (): void => {
+			if (revealed) return;
+			revealed = true;
+			content.addClass(FADE_CLASS);
+			content.removeClass(PENDING_CLASS);
+			// Not in `timers`: it must still run when the scroll is stopped early.
+			window.setTimeout(() => content.removeClass(FADE_CLASS), FADE_MS + 50);
+		};
 		let frameId = 0;
 		const stop = (): void => {
 			if (cancelled) return;
@@ -215,30 +229,57 @@ export default class OpenAtBottomPlugin extends Plugin {
 				stop();
 				return false;
 			}
-			this.scrollToBottom(view);
+			// Scrolling the previous note's text is wasted work and moves its cursor.
+			if (contentReady()) this.scrollToBottom(view);
 			return true;
 		};
 
 		this.activeScrolls.add(stop);
+		// A fade left over from an earlier open would make the note fade out instead of vanishing.
+		content.removeClass(FADE_CLASS);
 		content.addClass(PENDING_CLASS);
-		for (const type of USER_INPUT_EVENTS) target.addEventListener(type, stop, { capture: true, passive: true });
+		for (const type of USER_INPUT_EVENTS) {
+			target.addEventListener(type, stop, { capture: true, passive: true });
+		}
 
-		// True once the note's text is in the editor (before that, "the bottom" is line 0).
+		// When a note opens in a tab that was showing another note, `file-open` fires while the
+		// editor still holds the previous note's text, sometimes for over half a second. Wait until
+		// the editor's text is the size of this file on disk; otherwise the old note would be
+		// scrolled and shown instead. (Reading the file to compare was too slow for large notes.)
+		const encoder = new TextEncoder();
 		const contentReady = (): boolean => {
 			if (view.getMode() === "preview") return true;
 			const editor = view.editor;
-			return file.stat.size === 0 || editor.lastLine() > 0 || editor.getLine(0).length > 0;
+			const bytes = encoder.encode(editor.getValue()).length;
+			const size = file.stat.size;
+			const crlfExtra = editor.lineCount() - 1; // the editor turns \r\n into \n
+			const bom = 3; // a UTF-8 byte-order mark the editor doesn't show
+			return (
+				bytes === size ||
+				bytes + crlfExtra === size ||
+				bytes + bom === size ||
+				bytes + crlfExtra + bom === size
+			);
 		};
 
 		// First try right away, before the browser paints the note at the top.
 		attempt();
 
-		// Then re-apply every frame until the text is loaded and the scroll has been drawn for one
-		// frame, and show the note at that point: usually within 1–2 frames instead of a fixed wait.
-		let readyFrames = 0;
+		// Then, every frame: read where the previous move landed, move to the bottom again, and show
+		// the note once the text is loaded and the position has held still for a few frames in a row.
+		let lastScroll: number | null = null;
+		let stableFrames = 0;
 		const onFrame = (): void => {
+			if (cancelled) return;
+			const scroll = contentReady() ? this.getScrollPosition(view) : null;
+			if (scroll !== null && lastScroll !== null && Math.abs(scroll - lastScroll) < 1) {
+				stableFrames++;
+			} else {
+				stableFrames = 0;
+			}
+			lastScroll = scroll;
 			if (!attempt()) return;
-			if (contentReady() && ++readyFrames >= 2) {
+			if (stableFrames >= STABLE_FRAMES_TO_REVEAL) {
 				reveal();
 				return;
 			}
@@ -246,10 +287,16 @@ export default class OpenAtBottomPlugin extends Plugin {
 		};
 		frameId = window.requestAnimationFrame(onFrame);
 
-		// Safety net: never keep the note hidden longer than this, even if it never reports ready.
-		timers.push(window.setTimeout(reveal, MAX_HIDDEN_MS));
+		// Safety net: never keep the note hidden longer than this, even if it never settles.
+		timers.push(
+			window.setTimeout(() => {
+				window.cancelAnimationFrame(frameId);
+				reveal();
+			}, MAX_HIDDEN_MS),
+		);
 
-		// Late corrections, visible, in case Obsidian or CodeMirror shifts the view after it shows.
+		// Late corrections, in case images or embeds change the note's height after it shows.
+		// When nothing has moved these leave the view where it is.
 		SCROLL_RETRY_DELAYS_MS.forEach((delay, i) => {
 			timers.push(
 				window.setTimeout(() => {
@@ -262,7 +309,7 @@ export default class OpenAtBottomPlugin extends Plugin {
 
 	onunload(): void {
 		// Cancel pending scrolls and un-hide any note still waiting to be revealed.
-		for (const stop of [...this.activeScrolls]) stop();
+		for (const stopScroll of [...this.activeScrolls]) stopScroll();
 	}
 
 	/** True when the leaf was opened at a specific heading/block/line (e.g. [[Note#Heading]]). */
@@ -270,6 +317,12 @@ export default class OpenAtBottomPlugin extends Plugin {
 		const state = leaf.getEphemeralState() as Record<string, unknown> | null | undefined;
 		if (!state) return false;
 		return state.subpath != null || state.line != null || state.eState != null;
+	}
+
+	/** Current vertical scroll position of the note, from Obsidian's own API. */
+	private getScrollPosition(view: MarkdownView): number {
+		if (view.getMode() === "preview") return view.previewMode.getScroll();
+		return view.editor.getScrollInfo().top;
 	}
 
 	private scrollToBottom(view: MarkdownView): void {
